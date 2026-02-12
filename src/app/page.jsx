@@ -1,6 +1,7 @@
 "use client";
 
 import ThreeViewer from "@/components/ThreeViewer";
+import ModernCardList from "@/components/ModernCardList";
 import { useEffect, useState } from "react";
 
 import modelsDami from '@/mocks/models.json';
@@ -60,6 +61,13 @@ export default function Home() {
         )}
       </div>
       <ThreeViewer model={model} meshes={meshes} setMeshes={setMeshes} />
+
+      <div className="mt-12 w-full">
+        <h2 className="text-2xl font-bold mb-6 text-center">Featured Articles</h2>
+        <div className="flex justify-center">
+            <ModernCardList />
+        </div>
+      </div>
     </main>
   )
 }
