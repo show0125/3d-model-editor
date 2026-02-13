@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arknights Style Mission UI - Clean Animation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500&family=Noto+Sans+JP:wght@400;700&display=swap');
+
+        :root {
+            --bg-main: #1a1a1a;
+            --accent-blue: #009df3;
+            --accent-yellow: #ffcf00;
+            --accent-orange: #ff6b00;
+            --card-gray: #252525;
+            --danger-red: #ff4444;
+            --modal-gold: #ffd700;
+        }
+
+        body {
+            margin: 0;
+            background-color: #1a1a1a;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90px, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            font-family: 'Noto Sans JP', sans-serif;
+            color: white;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .ui-wrapper {
+            max-width: 1100px;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 0 10px;
+        }
+
+        /* --- ヘッダー・タブ --- */
+        .tab-nav {
+            display: flex;
+            background: #222;
+            padding: 0 10px;
+            clip-path: polygon(0 0, 100% 0, 98% 100%, 2% 100%);
+            border-bottom: 2px solid #333;
+        }
+
+        .tab-item {
+            padding: 12px 25px;
+            font-size: 0.85rem;
+            color: #888;
+            cursor: pointer;
+            position: relative;
+            transition: 0.3s;
+            letter-spacing: 1px;
+            font-family: 'Oswald', sans-serif;
+        }
+
+        .tab-item.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-blue);
+        }
+
+        /* --- メインコンテンツ --- */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+
+        .reward-card {
+            background: #f0f0f0;
+            color: #333;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid #bbb;
+            box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.2);
+            position: relative;
+            height: fit-content;
+        }
+
+        .reward-card::before {
+            content: 'RHODES ISLAND';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 10px;
+            color: #999;
+            font-family: 'Oswald';
+        }
+
+        .item-preview {
+            width: 140px;
+            height: 140px;
+            margin: 20px 0;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #222;
+            overflow: hidden;
+        }
+
+        .item-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #claimPhaseBtn {
+            width: 100%;
+            padding: 15px;
+            background: #ccc;
+            color: #666;
+            border: none;
+            font-weight: bold;
+            cursor: default;
+            margin-top: 20px;
+            transition: 0.4s;
+            font-family: 'Oswald';
+        }
+
+        #claimPhaseBtn.available {
+            background: var(--accent-yellow);
+            color: #000;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 207, 0, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .content-area {
+            min-height: 500px;
+        }
+
+        .mission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+        }
+
+        /* ミッションカード */
+        .m-card {
+            background: var(--card-gray);
+            padding: 15px;
+            min-height: 110px;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 92% 100%, 0 100%);
+            border-left: 4px solid #444;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .m-card.status-done {
+            border-left-color: var(--accent-orange);
+            background: #2a2a2a;
+        }
+
+        .m-card.status-claimed {
+            border-left-color: #555;
+            opacity: 0.5;
+        }
+
+        .m-card .title {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            height: 35px;
+            color: #eee;
+            font-weight: bold;
+        }
+
+        .m-card .reward-label {
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .reward-mini-icon {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .btn-mission {
+            align-self: flex-end;
+            padding: 6px 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            margin-top: 10px;
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+            font-family: 'Noto Sans JP';
+        }
+
+        .btn-goto {
+            background: white;
+            color: black;
+        }
+
+        .btn-claim {
+            background: var(--accent-orange);
+            color: white;
+            animation: subtle-pulse 1.5s infinite;
+        }
+
+        .btn-completed {
+            background: #444;
+            color: #888;
+            cursor: default;
+        }
+
+        @keyframes subtle-pulse {
+
+            0%,
+            100% {
+                opacity: 0.8;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* 倉庫カード */
+        .i-card {
+            background: #222;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #333;
+            transition: 0.2s;
+        }
+
+        .i-card:hover {
+            border-color: var(--accent-blue);
+            background: #2a2a2a;
+        }
+
+        .i-icon-large {
+            width: 80px;
+            height: 80px;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .i-icon-large img {
+            width: 90%;
+            height: 90%;
+            object-fit: contain;
+        }
+
+        .i-name {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: #fff;
+            text-align: center;
+        }
+
+        /* --- デバッグパネル --- */
+        .debug-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .btn-debug {
+            background: var(--danger-red);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-family: 'Oswald';
+            font-size: 0.7rem;
+            cursor: pointer;
+            letter-spacing: 1px;
+            opacity: 0.6;
+            transition: 0.3s;
+        }
+
+        .btn-debug:hover {
+            opacity: 1;
+            transform: translateY(-2px);
+        }
+
+        /* --- モーダル（演出：ゴッドレイ削除版） --- */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        /* パーティクルコンテナ */
+        #particles-container {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--modal-gold);
+            border-radius: 50%;
+            opacity: 0;
+            animation: riseUp 2s ease-out forwards;
+        }
+
+        @keyframes riseUp {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(-300px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* モーダルコンテンツ */
+        .modal-content-wrapper {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .acquire-text {
+            font-size: 1.5rem;
+            letter-spacing: 8px;
+            margin-bottom: 30px;
+            color: var(--modal-gold);
+            font-weight: bold;
+            font-family: 'Oswald';
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out 0.2s;
+        }
+
+        .modal.active .acquire-text {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .item-showcase-fx {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* 出現時の爆発光 */
+        .burst-light {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 215, 0, 0) 70%);
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            opacity: 0;
+        }
+
+        .modal.active .burst-light {
+            animation: burstAnim 0.8s ease-out forwards;
+        }
+
+        @keyframes burstAnim {
+            0% {
+                width: 50px;
+                height: 50px;
+                opacity: 1;
+            }
+
+            100% {
+                width: 500px;
+                height: 500px;
+                opacity: 0;
+            }
+        }
+
+        /* アイテム本体 */
+        .modal-item-img {
+            width: 160px;
+            height: 160px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            transform: scale(0);
+            opacity: 0;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease-out;
+            filter: brightness(1);
+        }
+
+        .modal.active .modal-item-img {
+            transform: scale(1);
+            opacity: 1;
+            animation: flashItem 1s ease-out forwards;
+        }
+
+        @keyframes flashItem {
+            0% {
+                filter: brightness(2.5) drop-shadow(0 0 30px var(--modal-gold));
+            }
+
+            100% {
+                filter: brightness(1) drop-shadow(0 0 15px rgba(255, 215, 0, 0.2));
+            }
+        }
+
+        .modal-item-name {
+            font-weight: bold;
+            font-size: 1.6rem;
+            color: white;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out 0.4s;
+        }
+
+        .modal.active .modal-item-name {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tap-to-close {
+            margin-top: 50px;
+            font-size: 0.75rem;
+            color: #aaa;
+            letter-spacing: 3px;
+            opacity: 0;
+            transition: opacity 1s ease-out 1s;
+        }
+
+        .modal.active .tap-to-close {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ui-wrapper">
+        <div class="tab-nav" id="tabs">
+            <div class="tab-item active" data-cat="training">TRAINING</div>
+            <div class="tab-item" data-cat="daily">DAILY</div>
+            <div class="tab-item" data-cat="inventory">WAREHOUSE</div>
+        </div>
+
+        <div class="main-layout">
+            <div class="reward-card" id="rewardSidebar">
+                <div style="font-size: 0.7rem; font-weight: bold; border-bottom: 1px solid #333; letter-spacing: 2px;">
+                    PHASE 01 REWARD</div>
+                <div class="item-preview" id="phaseIcon">
+                    <img src="https://raw.githubusercontent.com/Aceship/Arknights-Bot-Asset/master/items/MTL_SL_G5.png"
+                        alt="Headhunt Ticket">
+                </div>
+                <div style="font-size: 1.5rem; font-family: 'Oswald'; font-weight: bold;">× 1</div>
+                <button id="claimPhaseBtn">LOCKED</button>
+            </div>
+
+            <div class="content-area" id="contentArea">
+                <div class="mission-grid" id="mGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div id="particles-container"></div>
+        <div class="modal-content-wrapper">
+            <div class="acquire-text">SUPPLY ACQUIRED</div>
+            <div class="item-showcase-fx">
+                <div class="burst-light"></div>
+                <img id="modalImg" class="modal-item-img" src="" alt="">
+            </div>
+            <div id="modalName" class="modal-item-name"></div>
+            <div class="tap-to-close">TAP TO CLOSE</div>
+        </div>
+    </div>
+
+    <div class="debug-panel">
+        <button class="btn-debug" onclick="resetData()">DEBUG: RESET DATA</button>
+    </div>
+
+    <script>
+        const DEFAULT_MISSIONS = [
+            {
+                id: 1, cat: 'training', title: 'オペレーターを1回強化',
+                reward: '入門作戦記録', count: 5, status: 0,
+                img: 'https://raw.githubusercontent.com/Aceship/Arknights-Bot-Asset/master/items/MTL_EXP1.png'
+            },
+            {
+                id: 2, cat: 'training', title: 'スキルを1回強化',
+                reward: 'アーツ学I', count: 2, status: 0,
+                img: 'https://raw.githubusercontent.com/Aceship/Arknights-Bot-Asset/master/items/MTL_SKL1.png'
+            },
+            {
+                id: 3, cat: 'daily', title: '敵を50体撃破',
+                reward: '龍門幣', count: 2000, status: 0,
+                img: 'https://raw.githubusercontent.com/Aceship/Arknights-Bot-Asset/master/items/GOLD.png'
+            }
+        ];
+
+        let missions = JSON.parse(localStorage.getItem('ark_missions_v3')) || JSON.parse(JSON.stringify(DEFAULT_MISSIONS));
+        let inventory = JSON.parse(localStorage.getItem('ark_inventory_v3')) || [];
+        let currentCat = 'training';
+        let phaseRewardClaimed = JSON.parse(localStorage.getItem('ark_phase_claimed_v3')) || false;
+
+        const mGrid = document.getElementById('mGrid');
+        const claimPhaseBtn = document.getElementById('claimPhaseBtn');
+        const modal = document.getElementById('modal');
+        const modalImg = document.getElementById('modalImg');
+        const modalName = document.getElementById('modalName');
+        const rewardSidebar = document.getElementById('rewardSidebar');
+        const particlesContainer = document.getElementById('particles-container');
+
+        function save() {
+            localStorage.setItem('ark_missions_v3', JSON.stringify(missions));
+            localStorage.setItem('ark_inventory_v3', JSON.stringify(inventory));
+            localStorage.setItem('ark_phase_claimed_v3', JSON.stringify(phaseRewardClaimed));
+        }
+
+        function render() {
+            mGrid.innerHTML = '';
+            if (currentCat === 'inventory') {
+                rewardSidebar.style.display = 'none';
+                document.getElementById('contentArea').style.gridColumn = '1 / span 2';
+                renderInventory();
+            } else {
+                rewardSidebar.style.display = 'flex';
+                document.getElementById('contentArea').style.gridColumn = 'auto';
+                renderMissions();
+            }
+            updatePhaseStatus();
+        }
+
+        function renderMissions() {
+            const list = missions.filter(m => m.cat === currentCat);
+            list.forEach(m => {
+                const card = document.createElement('div');
+                card.className = `m-card ${m.status === 1 ? 'status-done' : ''} ${m.status === 2 ? 'status-claimed' : ''}`;
+                let btnHtml = '';
+                if (m.status === 0) {
+                    btnHtml = `<button class="btn-mission btn-goto" onclick="goMission(${m.id})">移動</button>`;
+                } else if (m.status === 1) {
+                    btnHtml = `<button class="btn-mission btn-claim" onclick="claimReward(${m.id})">受取</button>`;
+                } else {
+                    btnHtml = `<button class="btn-mission btn-completed">受取済み</button>`;
+                }
+                card.innerHTML = `
+                    <div class="title">${m.title}</div>
+                    <div class="reward-label">
+                        <img src="${m.img}" class="reward-mini-icon">
+                        ${m.reward} × ${m.count}
+                    </div>
+                    ${btnHtml}
+                `;
+                mGrid.appendChild(card);
+            });
+        }
+
+        function renderInventory() {
+            if (inventory.length === 0) {
+                mGrid.innerHTML = '<div style="color:#666; padding:40px; text-align:center; grid-column: 1/-1; font-family:Oswald;">WAREHOUSE IS EMPTY</div>';
+                return;
+            }
+            const uniqueItems = [];
+            inventory.forEach(item => {
+                if (!uniqueItems.find(x => x.name === item.name)) uniqueItems.push(item);
+            });
+            uniqueItems.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'i-card';
+                div.innerHTML = `
+                    <div class="i-icon-large"><img src="${item.img}" alt="${item.name}"></div>
+                    <div class="i-name">${item.name}</div>
+                `;
+                mGrid.appendChild(div);
+            });
+        }
+
+        function updatePhaseStatus() {
+            if (phaseRewardClaimed) {
+                claimPhaseBtn.innerText = "CLAIMED";
+                claimPhaseBtn.classList.remove('available');
+                return;
+            }
+            const currentMissions = missions.filter(m => m.cat === currentCat);
+            const allClaimed = currentMissions.length > 0 && currentMissions.every(m => m.status === 2);
+            if (allClaimed) {
+                claimPhaseBtn.innerText = "CLAIM REWARD";
+                claimPhaseBtn.classList.add('available');
+            } else {
+                claimPhaseBtn.innerText = "LOCKED";
+                claimPhaseBtn.classList.remove('available');
+            }
+        }
+
+        window.goMission = (id) => {
+            const m = missions.find(x => x.id === id);
+            m.status = 1;
+            save();
+            render();
+        };
+
+        window.claimReward = (id) => {
+            const m = missions.find(x => x.id === id);
+            m.status = 2;
+            inventory.push({ name: m.reward, img: m.img });
+            showGetModal(m.reward, m.count, m.img);
+            save();
+            render();
+        };
+
+        claimPhaseBtn.onclick = () => {
+            if (!claimPhaseBtn.classList.contains('available')) return;
+            const name = "スカウト券";
+            const img = "https://raw.githubusercontent.com/Aceship/Arknights-Bot-Asset/master/items/MTL_SL_G5.png";
+            inventory.push({ name: name, img: img });
+            phaseRewardClaimed = true;
+            showGetModal(name, 1, img);
+            save();
+            render();
+        };
+
+        function showGetModal(name, count, imgUrl) {
+            modalImg.src = imgUrl;
+            modalName.innerText = `${name} × ${count}`;
+            particlesContainer.innerHTML = '';
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 5 + 2;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.top = `${Math.random() * 50 + 50}%`;
+                p.style.animationDelay = `${Math.random() * 0.5}s`;
+                particlesContainer.appendChild(p);
+            }
+            requestAnimationFrame(() => {
+                modal.classList.add('active');
+            });
+        }
+
+        modal.onclick = () => {
+            modal.classList.remove('active');
+            setTimeout(() => { particlesContainer.innerHTML = ''; }, 500);
+        };
+
+        window.resetData = () => {
+            if (confirm("データを初期化しますか？")) {
+                // 1. ローカルストレージをクリア
+                localStorage.removeItem('ark_missions_v3');
+                localStorage.removeItem('ark_inventory_v3');
+                localStorage.removeItem('ark_phase_claimed_v3');
+
+                // 2. 変数を初期状態にリセット（ディープコピーを使用）
+                missions = JSON.parse(JSON.stringify(DEFAULT_MISSIONS));
+                inventory = [];
+                phaseRewardClaimed = false;
+
+                // 3. 画面再描画
+                render();
+
+                // 4. 通知
+                alert("データを初期化しました");
+            }
+        };
+
+        document.getElementById('tabs').onclick = (e) => {
+            const cat = e.target.dataset.cat;
+            if (!cat) return;
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            e.target.classList.add('active');
+            currentCat = cat;
+            render();
+        };
+
+        render();
+    </script>
+</body>
+
+</html>
